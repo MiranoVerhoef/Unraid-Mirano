@@ -13,7 +13,7 @@
   <Category>HomeAutomation:</Category>
   <WebUI>http://[IP]:[PORT:4859]</WebUI>
   <TemplateURL/>
-  <Icon>https://etc.athom.com/logo/transparent/1024.png</Icon>
+  <Icon>https://raw.githubusercontent.com/MiranoVerhoef/Unraid-Mirano/main/images/homey-icon.png</Icon>
   <ExtraParams/>
   <PostArgs/>
   <CPUset/>
