@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>python-github-backup</Name>
+  <Repository>ghcr.io/josegonzalez/python-github-backup:latest</Repository>
+  <Registry>https://github.com/josegonzalez/python-github-backup/pkgs/container/python-github-backup</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://forums.unraid.net/topic/150080-support-mirano-docker-containers/</Support>
+  <Project>https://github.com/josegonzalez/python-github-backup</Project>
+  <ReadMe>https://github.com/MiranoVerhoef/Unraid-Mirano/blob/main/python-github-backup/README.md</ReadMe>
+  <Overview>Backs up your GitHub account, an organization, or both to your server on a schedule: public and private repositories, forks, wikis, gists, issues, pull requests and releases. Repositories are saved as normal git mirrors and the rest as JSON files, so you can restore without this app. Uses the official python-github-backup image. There is no web interface, check the container log for progress.</Overview>
+  <Category>Backup: Tools:Utilities</Category>
+  <ExtraSearchTerms>github git backup mirror repository repo gist wiki</ExtraSearchTerms>
+  <License>MIT</License>
+  <WebUI/>
+  <Icon>https://raw.githubusercontent.com/MiranoVerhoef/Unraid-Mirano/main/python-github-backup/python-github-backup.png</Icon>
+  <ExtraParams>--init --user 99:100 --entrypoint /bin/sh</ExtraParams>
+  <PostArgs>-c 'set -f; export HOME=/tmp; if [ -z "$GITHUB_USER$GITHUB_ORG" ]; then echo "Fill in a GitHub user, an organization, or both"; exit 1; fi; (umask 077; printf "%s\n" "$USER_TOKEN" &gt; /tmp/user_token; printf "%s\n" "${ORG_TOKEN:-$USER_TOKEN}" &gt; /tmp/org_token); unset USER_TOKEN ORG_TOKEN; backup() { name=$1; file=$2; shift 2; if [ -z "$(cat "$file")" ]; then echo "Backup of $name FAILED: no token filled in"; return; fi; case "$(cat "$file")" in github_pat_*) t=-f;; *) t=-t;; esac; echo "Backup of $name started"; if github-backup "$name" "$@" "$t" "file://$file" -o "/data/$name" $OPTIONS; then echo "Backup of $name finished"; else echo "Backup of $name FAILED, see the messages above"; fi; find "/data/$name" -type f -name config -exec sed -i "s#https://[^/@]*@github.com#https://github.com#" {} +; }; while :; do if [ -n "$GITHUB_USER" ]; then backup "$GITHUB_USER" /tmp/user_token; fi; if [ -n "$GITHUB_ORG" ]; then backup "$GITHUB_ORG" /tmp/org_token --organization; fi; echo "Next run in $INTERVAL_HOURS hours"; sleep "${INTERVAL_HOURS}h" || exit 1; done'</PostArgs>
+  <Requires>A GitHub access token with read-only access. See Read Me First for the permissions.</Requires>
+  <Config Name="GitHub User" Target="GITHUB_USER" Default="" Mode="" Description="Optional. Personal account to back up. Fill in a user, an organization, or both." Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="User Token" Target="USER_TOKEN" Default="" Mode="" Description="Token for the personal account. Needed if you filled in a GitHub user. Read-only access is enough." Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="GitHub Organization" Target="GITHUB_ORG" Default="" Mode="" Description="Optional. Organization to back up." Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="Organization Token" Target="ORG_TOKEN" Default="" Mode="" Description="Token for the organization. Leave empty to use the user token, which only works for private repositories if that is a classic token with access to the organization." Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="Backup Folder" Target="/data" Default="" Mode="rw" Description="Where the backup is saved, for example /mnt/user/backups/github. Use an empty folder on a private share. Each account gets its own subfolder." Type="Path" Display="always" Required="true" Mask="false"/>
+  <Config Name="Hours Between Runs" Target="INTERVAL_HOURS" Default="24" Mode="" Description="Hours to wait after a run before the next one starts. A run also starts each time the container starts." Type="Variable" Display="always" Required="true" Mask="false"/>
+  <Config Name="Backup Options" Target="OPTIONS" Default="--all --private --fork --gists --lfs --bare --no-prune" Mode="" Description="Options passed to github-backup. Keep --bare, or the saved files are not updated after the first run. --all includes release downloads, which can be large." Type="Variable" Display="advanced" Required="true" Mask="false"/>
+</Container>
