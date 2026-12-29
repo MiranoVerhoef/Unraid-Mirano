@@ -1,7 +1,5 @@
 # python-github-backup
 
-Unraid template for the official [python-github-backup](https://github.com/josegonzalez/python-github-backup) image. The image runs once and stops, so the template adds a simple timer around it.
-
 ## Accounts
 
 Fill in a GitHub user, an organization, or both. Each one is saved in its own subfolder, and if one fails the other still runs.
